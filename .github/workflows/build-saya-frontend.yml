@@ -37,8 +37,8 @@ jobs:
           push: true
           tags: openq/saya-frontend:${{ inputs.environment }}-${{ inputs.version }}
           build-args: |
-            VITE_WEBSOCKET_URL_SERVER=${{ vars.VITE_WEBSOCKET_URL_SERVER }}
-            VITE_API_URL=${{ vars.VITE_API_URL }}
+            VITE_WEBSOCKET_URL_SERVER=${{ secrets.VITE_WEBSOCKET_URL_SERVER }}
+            VITE_API_URL=${{ secrets.VITE_API_URL }}
 
   tagHelm:
     needs: build
