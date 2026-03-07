@@ -160,6 +160,9 @@ export const handleChatResponse = async (
 
   for (const elem of filteredResults) {
     const response = elem?.functionResponse?.response;
+    if (response?.alreadySent) {
+      return;
+    }
     if (response?.error) {
       return respondAndReturn({
         ws,

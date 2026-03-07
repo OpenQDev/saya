@@ -1,4 +1,3 @@
-import { Button } from "./ui/button";
 import {
   Card,
   CardContent,
@@ -7,11 +6,51 @@ import {
   CardTitle,
 } from "./ui/card";
 
+const STEPS = [
+  { key: "thinking", label: "Generating SQL query" },
+  { key: "executing_query", label: "Executing database query" },
+  { key: "processing_results", label: "Processing results" },
+] as const;
+
+const STEP_KEYS = STEPS.map((s) => s.key);
+
+function getStepStatus(
+  stepKey: string,
+  currentStep?: string
+): "completed" | "active" | "pending" {
+  if (!currentStep) return "completed";
+  const currentIdx = STEP_KEYS.indexOf(currentStep as (typeof STEP_KEYS)[number]);
+  const stepIdx = STEP_KEYS.indexOf(stepKey as (typeof STEP_KEYS)[number]);
+  if (currentIdx === -1) return "pending";
+  if (stepIdx < currentIdx) return "completed";
+  if (stepIdx === currentIdx) return "active";
+  return "pending";
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      className="w-3 h-3 text-white"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={3}
+        d="M5 13l4 4L19 7"
+      />
+    </svg>
+  );
+}
+
 interface QueryCardsProps {
   userPrompt?: string;
   sqlQuery?: string;
   isLoading?: boolean;
   isLastMessage?: boolean;
+  currentStep?: string;
 }
 
 export function QueryCards({
@@ -19,10 +58,12 @@ export function QueryCards({
   sqlQuery,
   isLoading = false,
   isLastMessage = false,
+  currentStep,
 }: QueryCardsProps) {
+  const showProgress = isLastMessage && isLoading && !!currentStep;
+
   return (
     <>
-      {/* Matching Process Card - Centered */}
       {userPrompt && (
         <div className="flex justify-center pb-1">
           <div className="max-w-3xl w-full">
@@ -55,24 +96,14 @@ export function QueryCards({
                     {userPrompt}
                   </p>
                 </div>
-                {/* Show loading indicator if this is the last message and we're loading */}
-                {isLastMessage && isLoading && (
-                  <div className="mt-3 flex items-center space-x-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
-                    <p className="text-sm text-gray-600">
-                      Deploying AI agent...
-                    </p>
-                  </div>
-                )}
               </CardContent>
             </Card>
           </div>
         </div>
       )}
 
-      {/* SQL Query Card - Centered */}
       {sqlQuery && (
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-center mb-2">
           <div className="max-w-3xl w-full">
             <Card className="bg-gray-50 border-gray-200">
               <CardHeader className="pb-3">
@@ -103,6 +134,45 @@ export function QueryCards({
                 </pre>
               </CardContent>
             </Card>
+          </div>
+        </div>
+      )}
+
+      {showProgress && (
+        <div className="flex justify-center mb-4">
+          <div className="max-w-3xl w-full">
+            <div className="space-y-2 py-2 px-1">
+              {STEPS.map((step) => {
+                const status = getStepStatus(step.key, currentStep);
+                return (
+                  <div key={step.key} className="flex items-center gap-3">
+                    {status === "completed" && (
+                      <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center shrink-0">
+                        <CheckIcon />
+                      </div>
+                    )}
+                    {status === "active" && (
+                      <div className="w-5 h-5 rounded-full border-2 border-blue-500 border-t-transparent animate-spin shrink-0" />
+                    )}
+                    {status === "pending" && (
+                      <div className="w-5 h-5 rounded-full border-2 border-gray-200 shrink-0" />
+                    )}
+                    <span
+                      className={`text-sm ${
+                        status === "completed"
+                          ? "text-green-700"
+                          : status === "active"
+                            ? "text-blue-700 font-medium"
+                            : "text-gray-400"
+                      }`}
+                    >
+                      {step.label}
+                      {status === "active" && "..."}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

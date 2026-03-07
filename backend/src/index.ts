@@ -62,6 +62,8 @@ wss.on("connection", async (websocket, req) => {
         }
 
         try {
+          websocket.send(JSON.stringify({ type: "thinking" }));
+
           const mySchema = await getSchemaFromGitGuru();
           const mySchemaContext = getActorSystemPrompt(mySchema);
 

@@ -14,4 +14,5 @@ export interface ChatMessage {
   errorType?: string;
   errorMessage?: string;
   errorDetails?: any;
+  currentStep?: string;
 }

@@ -33,6 +33,7 @@ export function ChatOutput({ chatHistory, isLoading }: ChatOutputProps) {
                 sqlQuery={item.sqlQuery}
                 isLoading={isLoading}
                 isLastMessage={index === chatHistory.length - 1}
+                currentStep={item.currentStep}
               />
 
               {/* Error Cards Component */}

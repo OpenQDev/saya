@@ -6,7 +6,7 @@ export const handleToolUse = async (
   ws: any,
   userId: string,
   prompt: string
-) => {
+): Promise<any> => {
   switch (toolName) {
     case "getInfoAboutAnyPotentialGithubData":
       return await getInfoAboutAnyPotentialGithubData(
