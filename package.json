@@ -1,0 +1,31 @@
+{
+  "name": "openq-chat",
+  "version": "1.0.0",
+  "description": "OpenQ Chat monorepo with frontend and backend",
+  "main": "index.js",
+  "scripts": {
+    "dev": "dotenv -- turbo run dev",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend dev",
+    "build": "turbo run build",
+    "build:frontend": "pnpm --filter frontend build",
+    "build:backend": "pnpm --filter backend build",
+    "start": "turbo run start",
+    "start:frontend": "pnpm --filter frontend start",
+    "start:backend": "pnpm --filter backend start",
+    "install:all": "pnpm install"
+  },
+  "keywords": [
+    "chat",
+    "monorepo",
+    "vite",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "packageManager": "pnpm@10.0.0",
+  "devDependencies": {
+    "dotenv-cli": "^8.0.0",
+    "turbo": "^2.5.4"
+  }
+}
