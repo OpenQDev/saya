@@ -1,0 +1,31 @@
+FROM node:20-alpine AS build
+
+RUN corepack enable && corepack prepare pnpm@10.0.0 --activate
+
+WORKDIR /app
+
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY backend/package.json ./backend/
+
+RUN pnpm install --frozen-lockfile
+
+COPY backend/ ./backend/
+
+RUN pnpm --filter backend build
+
+FROM node:20-alpine
+
+RUN corepack enable && corepack prepare pnpm@10.0.0 --activate
+
+WORKDIR /app
+
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY backend/package.json ./backend/
+
+RUN pnpm install --frozen-lockfile --prod
+
+COPY --from=build /app/backend/dist ./backend/dist
+
+EXPOSE 3001
+
+CMD ["node", "backend/dist/index.js"]

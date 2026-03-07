@@ -1,0 +1,38 @@
+name: (TAG) Build + Push Saya Frontend # git add . && git commit -m "test" && git tag -f saya-frontend-development-1.0.0 && git push -f origin saya-frontend-development-1.0.0
+
+on:
+  push:
+    tags:
+      - "saya-frontend-*-*.*.*"
+
+jobs:
+  extract_info:
+    name: Extract info from git tag
+    outputs:
+      ENVIRONMENT: ${{ steps.extract_tag.outputs.environment }}
+      VERSION: ${{ steps.extract_tag.outputs.version }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract tag info
+        id: extract_tag
+        run: |
+          TAG_NAME=${GITHUB_REF#refs/tags/}
+          echo ${TAG_NAME} # saya-frontend-staging-1.0.0
+
+          VERSION="${TAG_NAME##*-}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo ${VERSION} # 1.0.0
+
+          REMAINDER="${TAG_NAME%-*}"
+          ENVIRONMENT="${REMAINDER##*-}"
+          echo "environment=${ENVIRONMENT}" >> "$GITHUB_OUTPUT"
+          echo ${ENVIRONMENT} # staging
+
+  build_release_saya_frontend:
+    name: Build and Release Saya Frontend
+    needs: extract_info
+    uses: ./.github/workflows/build-saya-frontend.yml
+    with:
+      environment: ${{ needs.extract_info.outputs.ENVIRONMENT }}
+      version: ${{ needs.extract_info.outputs.VERSION }}
+    secrets: inherit
